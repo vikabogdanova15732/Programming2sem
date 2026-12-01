@@ -6,6 +6,8 @@
 #include <windows.h>
 #include <string>
 #include <typeinfo>
+#include <utility>
+#include <memory>
 
 
 template <typename T>
@@ -184,6 +186,52 @@ public:
 
     const T* begin() const { return nachalo; }
     const T* end() const { return nachalo + razmer; }
+
+
+    // Часть 5. Задание 1. Оператор присваивания
+
+    DynamicArray& operator=(const DynamicArray& other) {
+        if (this == &other)
+            return *this;
+
+        std::unique_ptr<T[]> newArray(new T[other.razmer]);
+
+        if (other.razmer > 0)
+            std::copy(other.nachalo, other.nachalo + other.razmer, newArray.get());
+
+        delete[] nachalo;
+        nachalo = newArray.release();
+        razmer = other.razmer;
+
+        return *this;
+    }
+
+    // Часть 5. Задание 2. Move-конструктор
+
+    DynamicArray(DynamicArray&& other) noexcept {
+        nachalo = other.nachalo;
+        razmer = other.razmer;
+
+        other.nachalo = nullptr;
+        other.razmer = 0;
+    }
+
+    // Часть 5. Задание 3. Move-оператор присваивания
+
+    DynamicArray& operator=(DynamicArray&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        delete[] nachalo;
+
+        nachalo = other.nachalo;
+        razmer = other.razmer;
+
+        other.nachalo = nullptr;
+        other.razmer = 0;
+
+        return *this;
+    }
 };
 
 template <typename T>
@@ -193,6 +241,14 @@ std::ostream& operator<<(std::ostream& stream, const DynamicArray<T>& arr)
         stream << arr.getElement(i) << " ";
     }
     return stream;
+}
+
+// Часть 5. Задание 4. Передача по значению
+
+template <typename T>
+void printArray(DynamicArray<T> arr) {
+    std::cout << "Массив: " << arr << std::endl;
+    std::cout << "Адрес: " << static_cast<const void*>(arr.begin()) << std::endl;
 }
 
 int main() {
@@ -388,6 +444,64 @@ int main() {
         std::cout << x << " ";
 
     std::cout << std::endl;
+
+
+    // Часть 5. Задание 1. Оператор присваивания
+
+    std::cout << "\nоператор присваивания" << std::endl;
+
+    DynamicArray<int> arr5(2);
+    arr5[0] = 10;
+    arr5[1] = 20;
+
+    DynamicArray<int> arr6(1);
+
+    arr6 = arr5;
+    std::cout << "Копирование: " << arr6 << std::endl;
+
+    arr6 = arr6;
+    std::cout << "Самоприсваивание: " << arr6 << std::endl;
+
+
+    // Часть 5. Задание 2. Move-конструктор
+
+    std::cout << "\nmove-конструктор" << std::endl;
+
+    DynamicArray<int> arr7(std::move(arr5));
+    std::cout << "Новый массив: " << arr7 << std::endl;
+    std::cout << "Размер источника: " << arr5.getSize() << std::endl;
+
+    DynamicArray<int> arr8(std::move(arr6));
+    std::cout << "Новый массив: " << arr8 << std::endl;
+    std::cout << "Размер источника: " << arr6.getSize() << std::endl;
+
+
+    // Часть 5. Задание 3. Move-оператор присваивания
+
+    std::cout << "\nmove-оператор присваивания" << std::endl;
+
+    arr7 = std::move(arr8);
+    std::cout << "После перемещения: " << arr7 << std::endl;
+    std::cout << "Размер источника: " << arr8.getSize() << std::endl;
+
+    arr7 = std::move(arr7);
+    std::cout << "Самоприсваивание: " << arr7 << std::endl;
+
+
+    // Часть 5. Задание 4. Демонстрация
+
+    std::cout << "\nкопирование и перемещение" << std::endl;
+
+    std::cout << "Исходный адрес: "
+              << static_cast<const void*>(arr7.begin()) << std::endl;
+
+    std::cout << "Без move:" << std::endl;
+    printArray(arr7);
+
+    std::cout << "С move:" << std::endl;
+    printArray(std::move(arr7));
+
+    std::cout << "Размер источника: " << arr7.getSize() << std::endl;
 
     return 0;
 }
