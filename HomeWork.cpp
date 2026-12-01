@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <type_traits>
 #include <cmath>
+#include <windows.h>
+#include <string>
 #include <typeinfo>
 
 
@@ -86,6 +88,102 @@ public:
             throw std::bad_typeid();
         }
     }
+
+    // Часть 4. Задание 1. Оператор []
+
+    struct Promezhutochn {
+        DynamicArray& arr;
+        int index;
+
+        void operator=(T value) {
+            arr.set(index, value);
+        }
+
+        void operator=(const Promezhutochn& other) {
+            arr.set(index, other.arr.get(other.index));
+        }
+
+        operator T() const {
+            return arr.get(index);
+        }
+    };
+
+    Promezhutochn operator[](int index) {
+        if (index < 0 || index >= razmer)
+            throw std::out_of_range("Индекс выходит за пределы массива");
+
+        return {*this, index};
+    }
+
+    const T& operator[](int index) const {
+        if (index < 0 || index >= razmer)
+            throw std::out_of_range("Индекс выходит за пределы массива");
+
+        return nachalo[index];
+    }
+
+    // Часть 4. Задание 2. Операторы сравнения
+
+    bool operator==(const DynamicArray& arr2) const {
+        if (razmer != arr2.razmer)
+            return false;
+
+        for (int i = 0; i < razmer; i++)
+            if (nachalo[i] != arr2.nachalo[i])
+                return false;
+
+        return true;
+    }
+
+    bool operator!=(const DynamicArray& arr2) const {
+        return !(*this == arr2);
+    }
+
+    // Часть 4. Задание 3. Составные операторы
+
+    void setArithmetic(int index, long double value) {
+        if constexpr (std::is_integral_v<T>)
+            if (value < -100 || value > 100)
+                throw std::invalid_argument("Результат вне диапазона [-100, 100]");
+
+        set(index, static_cast<T>(value));
+    }
+
+    DynamicArray& operator+=(const DynamicArray& arr2) {
+        for (int i = 0; i < razmer && i < arr2.razmer; i++)
+            setArithmetic(i, static_cast<long double>(nachalo[i]) + arr2.nachalo[i]);
+
+        return *this;
+    }
+
+    DynamicArray& operator-=(const DynamicArray& arr2) {
+        for (int i = 0; i < razmer && i < arr2.razmer; i++)
+            setArithmetic(i, static_cast<long double>(nachalo[i]) - arr2.nachalo[i]);
+
+        return *this;
+    }
+
+    DynamicArray& operator+=(T value) {
+        for (int i = 0; i < razmer; i++)
+            setArithmetic(i, static_cast<long double>(nachalo[i]) + value);
+
+        return *this;
+    }
+
+    DynamicArray& operator-=(T value) {
+        for (int i = 0; i < razmer; i++)
+            setArithmetic(i, static_cast<long double>(nachalo[i]) - value);
+
+        return *this;
+    }
+
+    // Часть 4. Задание 4. Итераторы
+
+    T* begin() { return nachalo; }
+    T* end() { return nachalo + razmer; }
+
+    const T* begin() const { return nachalo; }
+    const T* end() const { return nachalo + razmer; }
 };
 
 template <typename T>
@@ -98,6 +196,7 @@ std::ostream& operator<<(std::ostream& stream, const DynamicArray<T>& arr)
 }
 
 int main() {
+    SetConsoleOutputCP(CP_UTF8);
     std::cout << "=== Тест 1: выход за границы массива ===" << std::endl;
     try {
         DynamicArray<int> arr(3);
@@ -162,7 +261,7 @@ int main() {
         std::cout << "Перехвачено std::exception: " << e.what() << std::endl;
     }
 
-    std::cout << "\n=== Пример использования переопределения оператора << ===" << std::endl;
+    std::cout << "\n=== Пример << ===" << std::endl;
     try {
         DynamicArray<int> first(3);
         first.set(0, 1);
@@ -234,6 +333,61 @@ int main() {
     catch (const std::bad_typeid& e) {
         std::cout << "Перехвачено std::bad_typeid: нечисловой тип данных" << std::endl;
     }
+
+
+    std::cout << "\nоператор []" << std::endl;
+
+    DynamicArray<int> a(3);
+    a[0] = 10;
+    a[1] = 20;
+    a[2] = 30;
+
+    std::cout << "a[1]: " << a[1] << std::endl;
+
+    try {
+        a[0] = 150;
+    }
+    catch (const std::invalid_argument& e) {
+        std::cout << e.what() << std::endl;
+    }
+
+
+    std::cout << "\nсравнение" << std::endl;
+
+    DynamicArray<int> b(a);
+
+    std::cout << "a == b: " << (a == b) << std::endl;
+
+    b[0] = 5;
+    std::cout << "a != b: " << (a != b) << std::endl;
+
+    // Часть 4. Задание 3. Составные операторы
+
+    std::cout << "\nарифметика" << std::endl;
+
+    a += b;
+    a -= 5;
+    std::cout << "После a += b и a -= 5: " << a << std::endl;
+
+    a -= b;
+    a += 5;
+    std::cout << "После a -= b и a += 5: " << a << std::endl;
+
+
+    std::cout << "\nиераторы" << std::endl;
+
+    for (auto& x : a)
+        x += 5;
+
+    std::cout << "измененный массив: " << a << std::endl;
+
+    const DynamicArray<int> c(a);
+
+    std::cout << "константный массив: ";
+    for (const auto& x : c)
+        std::cout << x << " ";
+
+    std::cout << std::endl;
 
     return 0;
 }
