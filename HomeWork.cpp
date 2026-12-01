@@ -417,7 +417,6 @@ int main() {
     b[0] = 5;
     std::cout << "a != b: " << (a != b) << std::endl;
 
-    // Часть 4. Задание 3. Составные операторы
 
     std::cout << "\nарифметика" << std::endl;
 
@@ -445,9 +444,6 @@ int main() {
 
     std::cout << std::endl;
 
-
-    // Часть 5. Задание 1. Оператор присваивания
-
     std::cout << "\nоператор присваивания" << std::endl;
 
     DynamicArray<int> arr5(2);
@@ -462,9 +458,6 @@ int main() {
     arr6 = arr6;
     std::cout << "Самоприсваивание: " << arr6 << std::endl;
 
-
-    // Часть 5. Задание 2. Move-конструктор
-
     std::cout << "\nmove-конструктор" << std::endl;
 
     DynamicArray<int> arr7(std::move(arr5));
@@ -476,8 +469,6 @@ int main() {
     std::cout << "Размер источника: " << arr6.getSize() << std::endl;
 
 
-    // Часть 5. Задание 3. Move-оператор присваивания
-
     std::cout << "\nmove-оператор присваивания" << std::endl;
 
     arr7 = std::move(arr8);
@@ -487,8 +478,6 @@ int main() {
     arr7 = std::move(arr7);
     std::cout << "Самоприсваивание: " << arr7 << std::endl;
 
-
-    // Часть 5. Задание 4. Демонстрация
 
     std::cout << "\nкопирование и перемещение" << std::endl;
 
